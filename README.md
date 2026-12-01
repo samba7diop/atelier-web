@@ -1,56 +1,106 @@
 # Atelier Web
 
-Atelier Web est une plateforme de formation web en français, portée par l’identité BoyDiop Technologie. Elle accompagne un débutant dans l’apprentissage de HTML, CSS, JavaScript et PHP, puis l’aide à transformer ses acquis en projets concrets.
+Atelier Web est une plateforme statique de formation au numérique, en français, portée par BoyDiop Technologie. Elle accompagne les apprenants depuis les bases de la programmation jusqu'à la réalisation d'applications web, avec des leçons structurées, des exemples de code, des exercices, des quiz et des projets guidés.
 
-Le site est volontairement léger : il fonctionne comme une application statique sans framework, sans base de données et sans compte utilisateur.
+Le projet ne dépend ni d'un framework, ni d'une base de données, ni d'un compte utilisateur : il s'ouvre dans un navigateur moderne et conserve la progression localement.
 
-## Expérience proposée
+## Parcours disponibles
 
-La plateforme comprend cinq parcours :
+La plateforme propose sept parcours complémentaires :
 
-- **HTML** — structurer le contenu, les liens, les médias, les formulaires et l’accessibilité ;
-- **CSS** — styliser, mettre en page, créer des composants et adapter l’interface aux écrans ;
-- **JavaScript** — rendre une page interactive avec le DOM, les événements, les données et les requêtes ;
-- **PHP** — comprendre le serveur, les formulaires, les sessions, PDO et la sécurité des entrées ;
-- **Projet final** — cadrer, concevoir, développer, tester et présenter un produit web.
+- **Algorithmique et programmation avec Python** : logique, variables, conditions, boucles, collections, fonctions, fichiers, exceptions, programmation orientée objet et tests.
+- **HTML** : structure d'une page, liens, médias, formulaires, métadonnées et accessibilité.
+- **CSS** : styles, mise en page, composants, responsive design et adaptation aux écrans.
+- **JavaScript** : DOM, événements, données, interactions et requêtes.
+- **PHP** : fonctionnement côté serveur, formulaires, sessions, PDO et sécurité des entrées.
+- **Python pour le développement Web** : environnements virtuels, Django, URLs, vues, templates, modèles, migrations, tests, API et préparation au déploiement.
+- **Projet final** : cadrage, conception, développement, tests et présentation d'un produit web.
 
-Chaque domaine contient 10 leçons et 5 projets pratiques, soit 50 leçons et 25 projets au total.
+Chaque parcours possède ses leçons, son sommaire, ses quiz, sa progression et des projets pratiques. Les contenus sont conçus pour être parcourus dans l'ordre ou consultés librement depuis la navigation latérale.
 
-## Fonctionnalités
+## Fonctionnalités principales
 
-- Accueil orienté découverte avec hero, statistiques, formations, méthode, projets et appel à l’action.
-- Pages de cours distinctes de l’accueil, pensées pour la lecture et la concentration.
-- Navigation principale et menu mobile accessible.
-- Fil d’Ariane, navigation latérale des leçons et progression du parcours.
-- Niveau et durée estimée pour chaque leçon.
-- Sommaire interne avec accès aux sections pédagogiques.
-- Définitions, concepts, exemples, applications professionnelles, travaux pratiques, résumés et points clés.
-- Éditeur HTML/CSS/JavaScript avec aperçu en direct dans une iframe isolée.
-- Exemples PHP avec code et résultat attendu, car PHP nécessite un serveur.
-- Quiz, correction détaillée et bouton de validation de la leçon.
-- Progression enregistrée localement dans le navigateur.
-- 5 projets par domaine avec cahier des charges, étapes, livrables, critères, grille d’évaluation et extensions.
-- Responsive design pour ordinateur, tablette et mobile.
-- Mode sombre automatique selon la préférence du système.
-- Focus visibles, navigation ARIA, boutons compréhensibles et respect de `prefers-reduced-motion`.
+- Page d'accueil avec présentation de la méthode, des parcours, des projets et des contacts.
+- Pages dédiées à chaque formation, avec fil d'Ariane, identité visuelle, logo et couleur d'accent propres au parcours.
+- Navigation desktop et mobile accessible, avec menu, focus visibles et attributs ARIA.
+- Leçons avec niveau, durée, objectif, sommaire, sections pédagogiques, exercices et explications de code.
+- Éditeur intégré pour les exemples HTML, CSS et JavaScript, avec aperçu en direct dans une iframe isolée et bouton de réinitialisation.
+- Exemples PHP et Python sous forme de code, résultats attendus et explications, car leur exécution requiert un environnement local.
+- Blocs de code copiables lorsque des commandes locales sont nécessaires.
+- Projets pratiques dépliables avec contexte, objectifs, étapes, livrables, critères de réussite et pistes d'amélioration.
+- Design responsive, adapté aux écrans desktop, tablette et mobile, et prise en compte de `prefers-reduced-motion`.
 
-## Prérequis
+## Validation des leçons et progression
 
-Un navigateur moderne suffit pour consulter les cours et tester les exemples HTML, CSS et JavaScript : Chrome, Firefox, Edge ou Safari récent.
+Une leçon ne peut être terminée qu'après la réussite de son quiz.
 
-Aucune dépendance npm ou installation de framework n’est requise.
+1. Le bouton **« Marquer la leçon comme terminée »** est désactivé tant que le quiz n'est pas réussi.
+2. Une mauvaise réponse affiche une explication pédagogique et laisse l'apprenant sélectionner une nouvelle réponse.
+3. Une fois toutes les réponses correctes, la correction expliquée est affichée et le bouton de validation devient actif.
+4. L'apprenant doit ensuite marquer explicitement la leçon comme terminée.
+5. Le bouton **« Leçon suivante »** reste indisponible tant que le quiz n'est pas réussi et que la leçon n'est pas validée.
 
-Pour exécuter les exemples PHP, PHP ou XAMPP est nécessaire.
+La réussite des quiz est stockée sous la clé `atelier2-quiz` et les leçons terminées sous la clé `atelier2`, dans le `localStorage` du navigateur. Elles restent donc enregistrées après le rechargement de la page, mais ne sont pas synchronisées entre navigateurs ou appareils.
+
+Pour réinitialiser entièrement la progression depuis la console du navigateur :
+
+```js
+localStorage.removeItem('atelier2');
+localStorage.removeItem('atelier2-quiz');
+location.reload();
+```
+
+## Aide pratique intégrée
+
+Chaque page de formation et chaque leçon contient une section dépliable **« Comment écrire, enregistrer et exécuter votre code »**. Elle explique notamment :
+
+- l'utilisation de l'éditeur intégré, la modification du code et sa réinitialisation ;
+- la création d'un fichier sur son ordinateur et l'enregistrement avec `Ctrl+S` ;
+- les extensions à utiliser : `.py`, `.html`, `.css`, `.js` et `.php` ;
+- l'ouverture d'un terminal dans le dossier de projet ;
+- les commandes adaptées à Python, Django et PHP ;
+- les résultats attendus et les erreurs fréquentes : mauvais dossier, extension incorrecte, fichier non enregistré, indentation Python, console JavaScript, port déjà occupé ou serveur PHP non lancé.
+
+### Python
+
+Pour exécuter un fichier Python enregistré, par exemple `bonjour.py` :
+
+```bash
+python bonjour.py
+```
+
+Les leçons Python encouragent également l'utilisation de `unittest` ou `pytest` pour tester le code.
+
+### Django
+
+Depuis le dossier du projet, les commandes de base sont :
+
+```bash
+python -m venv .venv
+python -m pip install django
+python manage.py migrate
+python manage.py runserver
+```
+
+Après `runserver`, ouvrez <http://127.0.0.1:8000/>. Cette commande est exclusivement réservée au développement local : elle ne doit jamais être utilisée comme serveur de production.
+
+### PHP
+
+Pour tester des fichiers PHP localement :
+
+```bash
+php -S localhost:8000
+```
+
+Ouvrez ensuite <http://localhost:8000/> dans le navigateur. PHP doit être installé (ou fourni par une solution telle que XAMPP).
 
 ## Démarrage
 
-### Ouverture directe
+### Ouvrir directement le site
 
-Ouvrez [index.html](./index.html) dans un navigateur.
+Ouvrez [index.html](./index.html) dans un navigateur moderne. Cette option est suffisante pour consulter les cours et utiliser les aperçus HTML, CSS et JavaScript.
 
-Cette méthode permet de consulter les parcours et les aperçus frontend.
-
-### Serveur local recommandé
+### Utiliser un serveur local
 
 Depuis le dossier du projet :
 
@@ -58,239 +108,89 @@ Depuis le dossier du projet :
 python -m http.server 8000
 ```
 
-Puis ouvrez <http://localhost:8000/>.
-
-Avec PHP installé, vous pouvez utiliser :
-
-```bash
-php -S localhost:8000
-```
-
-## Tester PHP
-
-1. Installez PHP ou XAMPP.
-2. Ouvrez un terminal dans le dossier du projet.
-3. Lancez `php -S localhost:8000`.
-4. Copiez le code d’une leçon PHP dans un fichier `.php`.
-5. Ouvrez ce fichier depuis <http://localhost:8000/>.
-
-Les pages pédagogiques restent statiques ; elles expliquent PHP sans exécuter directement le code PHP dans le navigateur.
+Puis ouvrez <http://localhost:8000/>. Pour les leçons PHP, préférez le serveur PHP présenté ci-dessus.
 
 ## Structure du projet
 
 ```text
 atelier-web/
-├── index.html          # Accueil
-├── html.html           # Parcours HTML
-├── css.html            # Parcours CSS
-├── javascript.html     # Parcours JavaScript
-├── php.html            # Parcours PHP
-├── projet.html         # Parcours de synthèse
-├── app.js              # Rendu, navigation, accueil, cours, quiz et progression
-├── data.js             # Contenus pédagogiques initiaux
-├── extended-data.js    # Leçons structurées et projets complémentaires
-├── style.css           # Système de design et responsive design
-├── logo.svg            # Logo BoyDiop Technologie intégré à la navigation
-└── README.md           # Documentation du projet
+├── index.html              # Accueil
+├── python.html             # Parcours Algorithmique et Python
+├── html.html               # Parcours HTML
+├── css.html                # Parcours CSS
+├── javascript.html         # Parcours JavaScript
+├── php.html                # Parcours PHP
+├── pythonweb.html          # Parcours Python et Django
+├── projet.html             # Parcours de synthèse
+├── app.js                  # Rendu, navigation, quiz, aide pratique et progression
+├── data.js                 # Données pédagogiques initiales
+├── extended-data.js        # Leçons et projets complémentaires
+├── python-data.js          # Contenus des parcours Python et Django
+├── python-algo.js          # Ressource historique d'algorithmique Python
+├── style.css               # Design system et styles responsive
+├── package.json             # Dépendance et commande des tests navigateur
+├── package-lock.json        # Versions verrouillées des dépendances de test
+├── playwright.config.js     # Configuration des tests navigateur
+├── course-logos/           # Logos SVG locaux des parcours
+├── tests/                  # Vérificateurs de cours et tests navigateur
+└── logo.svg                # Logo BoyDiop Technologie
 ```
 
 ## Architecture technique
 
-Chaque page HTML possède un conteneur `<div id="app"></div>`, déclare `window.PAGE`, puis charge dans cet ordre :
+Chaque page de parcours déclare `window.PAGE`, fournit un conteneur `<div id="app"></div>` et charge les données puis [app.js](./app.js). L'interface est générée côté client à partir de `window.COURS`.
 
-1. `data.js` ;
-2. `extended-data.js` ;
-3. `app.js`.
+Les données d'un parcours contiennent notamment son nom, ses introductions, son objectif, ses leçons (`L`) et ses projets. Une leçon peut inclure son titre, ses sections, un exercice, du code, un résultat attendu, une explication ligne par ligne et un quiz avec correction.
 
-`app.js` construit ensuite l’interface selon la page courante. La page d’accueil utilise une composition visuelle dédiée ; les parcours utilisent une mise en page de lecture avec navigation et progression.
-
-### Données pédagogiques
-
-Les données sont centralisées dans `window.COURS`.
-
-Un domaine contient notamment :
-
-- `name` — nom affiché ;
-- `tag` — description courte ;
-- `intro` — introduction ;
-- `goal` — objectif pédagogique ;
-- `L` — tableau des leçons ;
-- `projects` — projets pratiques.
-
-Une leçon peut contenir :
-
-- `t` — titre ;
-- `p` — présentation ;
-- `level` — niveau ;
-- `duration` — durée estimée ;
-- `sections` — sections pédagogiques ;
-- `a` — exercice proposé ;
-- `c` — code de démonstration ;
-- `z` — quiz et correction ;
-- `x` — explication ligne par ligne ;
-- `o` — résultat attendu PHP ;
-- `next` — transition vers la suite.
-
-Les contenus complémentaires sont dans [extended-data.js](./extended-data.js) afin de préserver les données historiques de [data.js](./data.js).
-
-## Direction artistique
-
-Les coordonnées de contact affichées sur l’accueil et dans le pied de page sont :
-
-- Téléphone : `77 970 87 82` — lien `tel:+221779708782` ;
-- E-mail : `samba.diop3@univ-thies.sn` — lien `mailto:samba.diop3@univ-thies.sn`.
-
-Aucun formulaire de contact fictif n’est présenté : la plateforme utilise directement les liens d’appel et de messagerie.
-
-L’identité visuelle s’inspire du logo BoyDiop Technologie :
-
-- vert profond pour la confiance et la structure ;
-- vert vif et lime pour l’énergie et les actions ;
-- surfaces claires pour la lecture ;
-- orange, bleu et violet utilisés comme repères pédagogiques ponctuels.
-
-La typographie est organisée ainsi :
-
-- **Plus Jakarta Sans** pour les titres ;
-- **Inter** pour les textes et contrôles ;
-- **JetBrains Mono** pour le code et les informations techniques.
-
-Les polices sont chargées depuis Google Fonts, avec des polices système de remplacement prévues dans [style.css](./style.css).
-
-## Progression et stockage local
-
-Les leçons terminées sont enregistrées dans le `localStorage` sous la clé `atelier2`.
-
-Pour réinitialiser la progression depuis la console du navigateur :
-
-```js
-localStorage.removeItem('atelier2');
-location.reload();
-```
-
-La progression reste locale au navigateur et n’est pas synchronisée entre appareils.
-
-## Aperçu du code
-
-Les exemples HTML, CSS et JavaScript sont injectés dans `srcdoc` d’une iframe avec `sandbox="allow-scripts"`. Cela sépare l’aperçu du reste de l’application.
-
-Cette solution convient à des exemples pédagogiques contrôlés. Pour du code fourni par des utilisateurs réels, il faudrait renforcer la politique de sécurité et le filtrage.
+Les aperçus frontend sont injectés dans une iframe utilisant `sandbox="allow-scripts"`. Ils conviennent aux exemples pédagogiques contrôlés ; un futur éditeur acceptant du code utilisateur demanderait un renforcement supplémentaire de la sécurité.
 
 ## Personnalisation
 
-Les variables de couleur, de typographie, d’espacement, de rayon et d’ombre sont regroupées au début de [style.css](./style.css).
+- Modifiez les contenus pédagogiques dans [data.js](./data.js), [extended-data.js](./extended-data.js) ou [python-data.js](./python-data.js).
+- Modifiez le rendu, la navigation, les quiz et la progression dans [app.js](./app.js).
+- Modifiez les couleurs, typographies, composants et règles responsive dans [style.css](./style.css).
+- Les logos locaux des technologies se trouvent dans [course-logos/](./course-logos/).
 
-Pour modifier le contenu d’une leçon, éditez [data.js](./data.js) ou [extended-data.js](./extended-data.js). Pour ajouter un domaine, il faut aussi :
+Pour ajouter un nouveau parcours, ajoutez ses données dans `window.COURS`, créez sa page HTML avec `window.PAGE`, puis complétez sa couleur, son logo et sa navigation dans [app.js](./app.js).
 
-1. ajouter ses données dans `window.COURS` ;
-2. ajouter son identifiant dans `K` dans [app.js](./app.js) ;
-3. ajouter sa couleur et son icône dans `COLORS` et `ICONS` ;
-4. créer sa page HTML avec `window.PAGE` ;
-5. vérifier la navigation et les compteurs.
+## Accessibilité et identité visuelle
 
-## Vérifications réalisées
+Atelier Web utilise Plus Jakarta Sans pour les titres, Inter pour les textes et JetBrains Mono pour le code. Les polices sont chargées depuis Google Fonts avec des alternatives système.
 
-Les liens téléphonique et e-mail de la section Contact ont également été vérifiés dans le navigateur.
+L'interface comporte une navigation au clavier, des états de focus, des éléments sémantiques, des libellés ARIA, des contrastes cohérents et un comportement adapté à la réduction des animations.
 
-Le projet a été vérifié dans un navigateur local :
+Les contacts affichés sont :
 
-- accueil affiché avec le nouveau hero et les formations ;
-- navigation desktop visible ;
-- menu mobile ouvert avec `aria-expanded` ;
-- page HTML affichée avec 10 leçons ;
-- navigation latérale et sommaire de leçon fonctionnels ;
-- éditeur, aperçu et quiz présents ;
-- projets affichés dans des fiches dépliables ;
-- 10 leçons et 5 projets confirmés dans chacun des 5 domaines ;
-- aucun débordement horizontal détecté à une largeur mobile testée ;
-- aucun problème signalé sur `app.js`, `extended-data.js`, `style.css`, `index.html` et `html.html`.
+- Téléphone : `77 970 87 82` — `tel:+221779708782`
+- E-mail : `samba.diop3@univ-thies.sn` — `mailto:samba.diop3@univ-thies.sn`
 
-## Limites connues
+## Vérifications
 
-- PHP nécessite un serveur local ou un hébergement compatible PHP.
-- La progression ne possède pas encore de compte ni de synchronisation distante.
-- Les polices Google Fonts nécessitent une connexion pour être chargées ; les fallbacks système prennent le relais hors ligne.
-- Il n’y a pas encore de tests automatisés ni de pipeline CI/CD.
-- Le projet n’utilise pas de backend, de base de données ou de système d’authentification.
+Les contrôles suivants sont disponibles ou recommandés après une modification :
 
-## Déploiement
+```bash
+node --check app.js
+node tests/verifier-cours.js
+node tests/verifier-exemples-python.js
+```
 
-Les pages HTML, JavaScript, CSS et le SVG peuvent être publiés sur GitHub Pages, Netlify,render, Vercel ou un serveur web statique.
+Les tests navigateur couvrent les quiz et la progression sur les sept parcours, la réinitialisation de la progression, l'utilisation au clavier et l'affichage mobile. Après avoir installé les dépendances et le navigateur de test :
 
-Pour exécuter PHP en production, choisissez un hébergement compatible PHP et configurez le serveur correspondant.
+```bash
+npm install
+npx playwright install chromium
+npm run test:browser
+```
+
+Le serveur statique de test est démarré automatiquement et écoute sur `127.0.0.1:4173`.
+
+## Limites actuelles
+
+- La progression est locale au navigateur et ne possède ni compte utilisateur ni synchronisation distante.
+- PHP, Python et Django nécessitent un environnement local pour être réellement exécutés.
+- Le projet est une application statique : il ne possède pas de backend, de base de données ni d'authentification.
+- Les polices Google Fonts nécessitent une connexion ; les polices système prennent le relais hors ligne.
 
 ## Licence
 
-Aucune licence n’est actuellement définie. Ajoutez un fichier `LICENSE` si vous souhaitez préciser les conditions de réutilisation et de distribution.
-
-## Mise à jour — parcours Python
-
-La plateforme inclut désormais deux parcours supplémentaires :
-
-- **Algorithmique et programmation avec Python** : parcours recommandé aux débutants, consacré à la logique algorithmique, aux variables, conditions, boucles, collections, fonctions, recherche, tri, fichiers, exceptions, programmation orientée objet et tests.
-- **Python pour le développement Web** : parcours Django consacré au Web, aux environnements virtuels, URLs, vues, templates, formulaires, ORM, bases de données, authentification, sécurité, API REST, tests et préparation au déploiement.
-
-Chaque parcours contient exactement 10 leçons et 5 projets pratiques. Les leçons incluent objectifs, prérequis, explications, définitions, exemples commentés, exercices guidés et autonomes, corrections, quiz, résumé, erreurs fréquentes, ressources et transition.
-
-Les projets Python sont décrits dans [python-data.js](./python-data.js) et couvrent : calculatrice scientifique, gestionnaire de notes, gestion de stock, jeu de logique, bibliothèque, site vitrine Django, blog, gestionnaire de tâches, gestion de produits et API REST.
-
-Nouveaux fichiers : [python.html](./python.html), [pythonweb.html](./pythonweb.html) et [python-data.js](./python-data.js). Les pages existantes chargent également `python-data.js` pour conserver une navigation et des compteurs cohérents.
-
-Le serveur Django `runserver` est documenté comme un outil de développement local uniquement. Les exemples Python/Django nécessitent un environnement Python séparé et ne sont pas exécutés directement dans le navigateur.
-
-### Vérifications de cette mise à jour
-
-- Accueil et deux pages Python ouverts dans le navigateur ;
-- 10 leçons et 5 projets confirmés pour chaque parcours ;
-- grilles des 10 projets vérifiées à 100 % chacune ;
-- liens internes vers `python.html` et `pythonweb.html` vérifiés ;
-- aucun problème VS Code signalé sur les nouveaux fichiers ;
-- aucun message d’erreur JavaScript bloquant lors du rechargement de l’accueil.
-
-## Audit du projet — améliorations recommandées
-
-L’audit du dépôt montre que le site est utilisable, mais quelques points méritent d’être traités pour fiabiliser la maintenance et les futures évolutions.
-
-### Priorité haute — synchroniser les sources Python et le vérificateur
-
-Le navigateur charge actuellement `python-data.js` pour alimenter `python.html`, `pythonweb.html` et l’accueil. Le fichier [tests/verifier-exemples-python.js](./tests/verifier-exemples-python.js) charge toutefois `python-algo.js` et `python-web.js`, alors que `python-web.js` n’existe pas dans le projet et que `python-algo.js` n’est pas chargé par les pages.
-
-Il faut choisir une seule source de vérité :
-
-1. soit adapter le vérificateur pour charger `python-data.js` et les types de sections réellement utilisés ;
-2. soit intégrer les fichiers `python-algo.js` et `python-web.js` dans les pages et supprimer la duplication avec `python-data.js`.
-
-Cette correction est la plus importante, car elle évite qu’un contenu différent soit affiché dans le site et contrôlé par les tests.
-
-### Priorité haute — automatiser la validation
-
-Ajouter un `package.json` avec une commande de test, puis exécuter le vérificateur à chaque modification et dans une intégration continue. Les contrôles utiles sont :
-
-- 10 leçons et au moins 5 projets par parcours ;
-- quiz valides et grilles totalisant 100 % ;
-- syntaxe des exemples Python ;
-- liens internes existants ;
-- absence d’erreur JavaScript au chargement.
-
-### Priorité moyenne — clarifier l’aperçu des exemples Python
-
-L’éditeur existant affiche les exemples Python dans une iframe prévue principalement pour HTML, CSS et JavaScript. Python ne peut pas être exécuté directement dans cette iframe. Il serait préférable de distinguer les leçons Python : afficher un bloc de code avec commande d’exécution, sortie attendue et bouton de copie, puis réserver l’aperçu live aux langages du navigateur.
-
-### Priorité moyenne — renforcer l’accessibilité et la qualité des liens
-
-Ajouter une vérification automatique des titres, attributs `alt`, ordre de tabulation, état du focus, liens internes et navigation au clavier. Les URLs des ressources externes doivent rester documentées et être vérifiées périodiquement.
-
-### Priorité moyenne — sécurité des aperçus
-
-L’aperçu utilise une iframe `sandbox`, ce qui est adapté aux exemples contrôlés. Si du code fourni par des utilisateurs est ajouté plus tard, il faudra conserver l’absence de `allow-same-origin`, ajouter une politique CSP et éviter d’injecter des données non fiables avec `innerHTML`.
-
-### Améliorations optionnelles
-
-- bouton pour réinitialiser la progression depuis l’interface ;
-- recherche ou filtre des parcours et des leçons ;
-- export/import de la progression locale ;
-- page de ressources générales Python/Django ;
-- tests end-to-end dans un navigateur ;
-- optimisation des gros fichiers de données si le nombre de parcours augmente.
-
-Ces éléments ne bloquent pas l’utilisation actuelle du site. La synchronisation du vérificateur et l’automatisation des tests sont en revanche recommandées avant une publication importante.
+Aucune licence n'est actuellement définie. Ajoutez un fichier `LICENSE` pour préciser les conditions de réutilisation et de distribution.

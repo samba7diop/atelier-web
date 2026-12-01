@@ -1,18 +1,68 @@
 (function () {
   var C = window.COURS;
+  var QUIZ_VERSION = 'lesson-questions-v3';
+  try {
+    if (localStorage.getItem('atelier2-quiz-version') !== QUIZ_VERSION) {
+      localStorage.removeItem('atelier2');
+      localStorage.removeItem('atelier2-quiz');
+      localStorage.setItem('atelier2-quiz-version', QUIZ_VERSION);
+    }
+  } catch (error) {}
+
+  function addLessonReviewQuestions() {
+    // Chaque ajout reprend une notion, un exemple ou un exercice de la leçon en cours.
+    // Les distracteurs viennent des autres sections de cette même leçon.
+    Object.keys(C).forEach(function (courseKey) {
+      var course = C[courseKey];
+      if (!course || !Array.isArray(course.L)) return;
+      course.L.forEach(function (lesson) {
+        var questions = Array.isArray(lesson.z) ? lesson.z.slice() : (lesson.z ? [lesson.z] : []);
+        if (!questions.length) return;
+        var sections = (lesson.sections || []).filter(function (section) {
+          return section && section.text && section.type !== 'summary' && section.type !== 'key';
+        });
+        var fallback = [lesson.p, lesson.a, course.goal].filter(Boolean);
+        while (sections.length < 4 && fallback.length) {
+          sections.push({ title: 'Notion de la leçon', text: fallback.shift() });
+        }
+        var sourceIndex = 0;
+        while (questions.length < 5) {
+          var source = sections[sourceIndex % sections.length];
+          if (!source) break;
+          var pool = sections.filter(function (section) { return section.text !== source.text; });
+          var choices = [source.text].concat(pool.slice(0, 3).map(function (section) { return section.text; }));
+          var offset = sourceIndex % choices.length;
+          var options = choices.slice(offset).concat(choices.slice(0, offset));
+          questions.push({
+            q: 'Que faut-il retenir de la section « ' + (source.title || 'Notion de la leçon') + ' » ?',
+            o: options,
+            a: options.indexOf(source.text),
+            e: 'Cette réponse reprend la notion étudiée : ' + source.text
+          });
+          sourceIndex += 1;
+        }
+        lesson.z = questions.slice(0, 5);
+      });
+    });
+  }
+  addLessonReviewQuestions();
   var SINGLE = !!window.SINGLE;
   var K = ['python', 'html', 'css', 'javascript', 'php', 'pythonweb', 'projet'].filter(function (key) { return C[key]; });
   var WEB = ['html', 'css', 'javascript', 'php', 'projet'];
   var PY = ['python', 'pythonweb'].filter(function (key) { return C[key]; });
   var COLORS = { html: '#e86a3a', css: '#3478e5', javascript: '#d49b00', php: '#7567bd', projet: '#168342', python: '#2b8a9e', pythonweb: '#c2417a' };
   var ICONS = { html: '</>', css: '{}', javascript: 'JS', php: '<?', projet: '✦', python: '>>>', pythonweb: '{%' };
+  var LOGOS = { html: 'course-logos/html5.svg', css: 'course-logos/css3.svg', javascript: 'course-logos/javascript.svg', php: 'course-logos/php.svg', projet: 'logo.svg', python: 'course-logos/python.svg', pythonweb: 'course-logos/django.svg' };
   function short(key) { return C[key].short || C[key].name; }
   var route = SINGLE ? (location.hash.slice(1) || 'index') : window.PAGE;
   var current = {};
   var done = {};
+  var quizPassed = {};
   try { done = JSON.parse(localStorage.getItem('atelier2') || '{}'); } catch (error) { done = {}; }
+  try { quizPassed = JSON.parse(localStorage.getItem('atelier2-quiz') || '{}'); } catch (error) { quizPassed = {}; }
 
   function save() { try { localStorage.setItem('atelier2', JSON.stringify(done)); } catch (error) {} }
+  function saveQuiz() { try { localStorage.setItem('atelier2-quiz', JSON.stringify(quizPassed)); } catch (error) {} }
   function el(tag, className, text) { var node = document.createElement(tag); if (className) node.className = className; if (text !== undefined && text !== null) node.textContent = text; return node; }
   function count(domain) { return C[domain].L.filter(function (_, index) { return done[domain + index]; }).length; }
   function link(page, text, className) {
@@ -179,7 +229,8 @@
       PY.forEach(function (key, index) {
         var domain = C[key], finished = count(key), pct = progress(key), card = el('article', 'py-card reveal'), title = el('h3', '', domain.name);
         card.style.setProperty('--accent', COLORS[key]); card.style.setProperty('--d', index * 90 + 'ms'); title.id = 'py-title-' + key; card.setAttribute('aria-labelledby', title.id);
-        var head = el('div', 'card-top'), mark = el('span', 'domain-icon', ICONS[key]); mark.setAttribute('aria-hidden', 'true');
+        var head = el('div', 'card-top'), mark = el('span', 'domain-icon');
+        var logo = el('img', 'domain-logo'); logo.src = LOGOS[key]; logo.alt = domain.name + ' — logo'; mark.appendChild(logo);
         head.appendChild(mark); head.appendChild(el('span', 'py-badge' + (domain.badgeStrong ? ' is-strong' : ''), domain.badge)); card.appendChild(head);
         card.appendChild(title); card.appendChild(el('p', 'py-desc', domain.desc));
         var meta = el('div', 'card-meta'); [domain.L.length + ' leçons', domain.level, (domain.projects || []).length + ' projets'].forEach(function (text) { meta.appendChild(el('span', 'chip', text)); }); card.appendChild(meta);
@@ -202,7 +253,8 @@
       var domain = C[key], finished = count(key), pct = progress(key), feature = key === 'projet';
       var card = el('article', 'course-card reveal' + (index > 2 ? ' is-wide' : '') + (feature ? ' is-feature' : ''));
       card.style.setProperty('--accent', feature ? '#a4df39' : COLORS[key]); card.style.setProperty('--d', (index % 3) * 80 + 'ms');
-      var head = el('div', 'card-top'), mark = el('span', 'domain-icon', ICONS[key]); mark.setAttribute('aria-hidden', 'true');
+      var head = el('div', 'card-top'), mark = el('span', 'domain-icon');
+      var logo = el('img', 'domain-logo'); logo.src = LOGOS[key]; logo.alt = domain.name + ' — logo'; mark.appendChild(logo);
       head.appendChild(mark); head.appendChild(el('span', 'card-step', 'ÉTAPE ' + String(index + 1).padStart(2, '0'))); card.appendChild(head);
       var title = el('h3'); title.appendChild(link(key, domain.name, 'card-link')); card.appendChild(title);
       card.appendChild(el('p', 'card-tag', cap(domain.tag) + '.'));
@@ -339,44 +391,106 @@
   function lessonMeta(container, lesson) { var meta = el('div', 'lesson-meta'); meta.appendChild(el('span', 'meta-pill', 'Niveau : ' + (lesson.level || 'Débutant'))); meta.appendChild(el('span', 'meta-pill', 'Durée : ' + (lesson.duration || '45 min'))); if (lesson.next) meta.appendChild(el('span', 'meta-next', 'Ensuite : ' + lesson.next)); container.appendChild(meta); if (lesson.sections && lesson.sections.length) { var toc = el('nav', 'lesson-toc'); toc.setAttribute('aria-label', 'Sommaire de la leçon'); toc.appendChild(el('strong', '', 'Dans cette leçon')); lesson.sections.forEach(function (section, index) { var anchor = el('a', '', section.title); anchor.href = '#section-' + index; toc.appendChild(anchor); }); container.appendChild(toc); } }
   function projectsBlock(app, domain) { if (!domain.projects || !domain.projects.length) return; var section = el('section', 'course-projects'); section.appendChild(sectionTitle('POUR ALLER PLUS LOIN', 'Projets pratiques et projets finaux', 'Des briefs progressifs pour mobiliser les notions et construire un portfolio.')); var list = el('div', 'projects'); domain.projects.forEach(function (project) { var details = el('details', 'project-card'); var summary = el('summary'); summary.appendChild(el('strong', '', project.title)); summary.appendChild(el('span', 'project-level', project.level)); details.appendChild(summary); function block(title, value) { if (value === undefined || value === null) return; var blockNode = el('div', 'project-block'); blockNode.appendChild(el('h4', '', title)); if (Array.isArray(value)) { var ul = el('ul'); value.forEach(function (item) { ul.appendChild(Array.isArray(item) ? el('li', '', item[0] + ' — ' + item[1] + ' %') : rich(el('li'), item)); }); blockNode.appendChild(ul); } else if (typeof value === 'object') sectionBody(blockNode, value); else blockNode.appendChild(rich(el('p'), value)); details.appendChild(blockNode); } block('Présentation', project.presentation); block('Contexte / problème', project.context); block('Objectifs', project.objectives); block('Compétences mobilisées', project.skills); block('Prérequis', project.prerequisites); block('Matériel et outils', project.tools); block('Cahier des charges', project.brief); block('Fonctionnalités attendues', project.features); block('Étapes de réalisation', project.steps); block('Livrables attendus', project.deliverables); block('Critères de réussite', project.success); block('Grille d’évaluation', project.rubric); block('Erreurs à éviter', project.errors); block('Améliorations possibles', project.extensions); block('Solution de référence', project.reference); list.appendChild(details); }); section.appendChild(list); app.appendChild(section); }
 
+  function practicalGuide(page, compact) {
+    var details = el('details', 'practical-guide' + (compact ? ' is-compact' : ''));
+    details.appendChild(el('summary', '', compact ? 'Aide pratique : écrire, enregistrer et exécuter votre code' : 'Comment écrire, enregistrer et exécuter votre code'));
+    var body = el('div', 'practical-guide-body');
+    body.appendChild(el('p', '', compact ? 'Utilisez l’éditeur de cette leçon : modifiez le code, observez l’aperçu, puis utilisez Réinitialiser pour revenir à l’exemple initial.' : 'Travaillez d’abord dans l’éditeur intégré : modifiez le code existant et observez le résultat. Réinitialiser restaure le code de départ. Pour conserver votre travail, créez un dossier de projet et enregistrez vos fichiers avec Ctrl+S.'));
+    var steps = [];
+    if (page === 'python') steps = ['Créez un fichier, par exemple `bonjour.py`, puis écrivez votre code Python.', 'Enregistrez avec `Ctrl+S`, ouvrez un terminal dans le dossier du fichier, puis exécutez la commande ci-dessous.', 'Lisez le résultat, corrigez les erreurs, puis testez vos fonctions avec `unittest` ou `pytest`.'];
+    else if (page === 'pythonweb') steps = ['Dans un dossier de projet, créez et activez un environnement virtuel avant d’installer Django.', 'Créez le projet puis une application : les dossiers `templates`, les vues, les URLs et les modèles structurent votre application.', 'Lancez les migrations, les tests et le serveur local ; ouvrez ensuite `http://127.0.0.1:8000/`.'];
+    else if (page === 'html') steps = ['Créez `index.html`, modifiez son contenu et enregistrez avec `Ctrl+S`.', 'Ouvrez le fichier dans votre navigateur et actualisez la page après chaque modification.'];
+    else if (page === 'css') steps = ['Créez `style.css`, liez-le à la page HTML, puis enregistrez avec `Ctrl+S`.', 'Actualisez le navigateur et utilisez l’inspecteur pour vérifier les styles.'];
+    else if (page === 'javascript') steps = ['Créez `script.js`, reliez-le à votre page HTML et enregistrez avec `Ctrl+S`.', 'Actualisez la page et consultez la console du navigateur pour les erreurs JavaScript.'];
+    else if (page === 'php') steps = ['Créez `index.php` et enregistrez-le avec `Ctrl+S`.', 'Ouvrez un terminal dans le dossier du projet, démarrez le serveur PHP puis ouvrez son adresse dans le navigateur.'];
+    else steps = ['Créez les fichiers adaptés au langage (`.html`, `.css`, `.js`, `.py` ou `.php`) et enregistrez avec `Ctrl+S`.', 'Testez dans le navigateur ou le terminal, puis corrigez les messages d’erreur.'];
+    body.appendChild(itemList(steps, true));
+    if (!compact) {
+      var commands = [];
+      if (page === 'python') commands = [['python bonjour.py', 'Exécute le fichier et affiche son résultat.'], ['python -m unittest', 'Lance les tests unittest ; avec pytest, utilisez `pytest`.']];
+      else if (page === 'pythonweb') commands = [['python -m venv .venv', 'Crée l’environnement virtuel `.venv`.'], ['python -m pip install django', 'Installe Django dans l’environnement actif.'], ['python manage.py migrate', 'Crée ou met à jour les tables de développement.'], ['python manage.py runserver', 'Démarre le serveur local ; ouvrez `http://127.0.0.1:8000/`.']];
+      else if (page === 'php') commands = [['php -S localhost:8000', 'Démarre un serveur PHP local ; ouvrez `http://localhost:8000/`.']];
+      if (commands.length) { body.appendChild(el('h3', '', 'Commandes à lancer dans le bon dossier')); commands.forEach(function (command) { codeBlock(body, command[0], 'bash', command[1]); }); }
+      body.appendChild(el('p', 'practical-guide-note', 'Dépannage : vérifiez le dossier du terminal, l’extension du fichier et son enregistrement. Si Python est introuvable, installez-le ou utilisez la commande disponible sur votre système. Un port déjà utilisé doit être changé ; une indentation Python doit être alignée ; une erreur JavaScript se lit dans la console ; une erreur PHP nécessite un serveur local lancé.'));
+      if (page === 'pythonweb') body.appendChild(el('p', 'practical-guide-warning', 'Important : `python manage.py runserver` est uniquement un serveur de développement local. Ne l’utilisez jamais comme serveur de production.'));
+    }
+    details.appendChild(body); return details;
+  }
   function track(app, page) {
     var domain = C[page], index = K.indexOf(page), nextPage = K[index + 1] || 'index'; if (current[page] === undefined) { current[page] = domain.L.findIndex(function (_, lessonIndex) { return !done[page + lessonIndex]; }); if (current[page] < 0) current[page] = 0; }
-    app.className = 'site course-page'; app.appendChild(top(page, false));
-    var courseHead = el('header', 'course-header'); courseHead.id = 'contenu'; courseHead.tabIndex = -1; var breadcrumb = el('div', 'breadcrumb'); breadcrumb.appendChild(link('index', 'Accueil')); breadcrumb.appendChild(el('span', '', '/')); breadcrumb.appendChild(el('span', '', domain.name)); courseHead.appendChild(breadcrumb); courseHead.appendChild(el('span', 'eyebrow', 'PARCOURS DE FORMATION')); courseHead.appendChild(el('h1', '', domain.name)); courseHead.appendChild(el('p', 'course-tagline', domain.tag.charAt(0).toUpperCase() + domain.tag.slice(1) + '.')); domain.intro.forEach(function (text) { courseHead.appendChild(el('p', 'course-intro', text)); }); courseHead.appendChild(el('p', 'course-goal', domain.goal)); if (domain.facts) { var facts = el('dl', 'course-facts'); domain.facts.forEach(function (fact) { var item = el('div'); item.appendChild(el('dt', '', fact[0])); item.appendChild(el('dd', '', fact[1])); facts.appendChild(item); }); courseHead.appendChild(facts); } if (domain.notice) courseHead.appendChild(rich(el('p', 'course-notice'), domain.notice)); var trackBar = el('div', 'course-progress'); var trackLine = el('div', 'progress-line'); var progressFill = el('i'); trackLine.appendChild(progressFill); trackBar.appendChild(trackLine); trackBar.appendChild(el('span', 'progress-label')); courseHead.appendChild(trackBar); app.appendChild(courseHead);
-    var layout = el('div', 'lesson-layout'); layout.id = 'programme'; var aside = el('aside', 'lesson-sidebar'); aside.appendChild(el('p', 'sidebar-label', 'Votre parcours')); var lessonNav = el('nav', 'lesson-nav'); lessonNav.setAttribute('aria-label', 'Leçons du parcours'); aside.appendChild(lessonNav); var main = el('main', 'lesson-content'); layout.appendChild(aside); layout.appendChild(main); app.appendChild(layout);
+    app.className = 'site course-page course-' + page; app.style.setProperty('--course-accent', COLORS[page] || COLORS.projet); app.appendChild(top(page, false));
+    var courseHead = el('header', 'course-header'); courseHead.id = 'contenu'; courseHead.tabIndex = -1; var breadcrumb = el('div', 'breadcrumb'); breadcrumb.appendChild(link('index', 'Accueil')); breadcrumb.appendChild(el('span', '', '/')); breadcrumb.appendChild(el('span', '', domain.name)); courseHead.appendChild(breadcrumb);
+    var identity = el('div', 'course-identity'), identityMark = el('span', 'domain-icon'); identityMark.appendChild((function () { var image = el('img', 'domain-logo'); image.src = LOGOS[page]; image.alt = ''; return image; })()); var identityCopy = el('div', 'course-identity-copy'); identityCopy.appendChild(el('span', 'course-identity-label', 'Vous êtes dans le parcours')); identityCopy.appendChild(el('strong', '', domain.name)); identity.appendChild(identityMark); identity.appendChild(identityCopy); courseHead.appendChild(identity);
+    courseHead.appendChild(el('span', 'eyebrow', 'PARCOURS DE FORMATION')); courseHead.appendChild(el('h1', '', domain.name)); courseHead.appendChild(el('p', 'course-tagline', domain.tag.charAt(0).toUpperCase() + domain.tag.slice(1) + '.'));
+    var startLink = el('a', 'button button-primary course-start-link', 'Aller à ma leçon'); startLink.href = '#programme'; courseHead.appendChild(startLink);
+    var overview = el('details', 'course-overview'), overviewSummary = el('summary', '', 'À propos et objectifs du parcours'), overviewBody = el('div', 'course-overview-body');
+    overview.appendChild(overviewSummary);
+    domain.intro.forEach(function (text) { overviewBody.appendChild(el('p', 'course-intro', text)); });
+    overviewBody.appendChild(el('p', 'course-goal', domain.goal));
+    if (domain.facts) { var facts = el('dl', 'course-facts'); domain.facts.forEach(function (fact) { var item = el('div'); item.appendChild(el('dt', '', fact[0])); item.appendChild(el('dd', '', fact[1])); facts.appendChild(item); }); overviewBody.appendChild(facts); }
+    if (domain.notice) overviewBody.appendChild(rich(el('p', 'course-notice'), domain.notice));
+    overview.appendChild(overviewBody);
+    var overviewBreakpoint = window.matchMedia('(max-width: 720px)');
+    overview.open = !overviewBreakpoint.matches;
+    overviewBreakpoint.addEventListener('change', function (event) { overview.open = !event.matches; });
+    courseHead.appendChild(overview);
+    var trackBar = el('div', 'course-progress'); var trackLine = el('div', 'progress-line'); var progressFill = el('i'); trackLine.appendChild(progressFill); trackBar.appendChild(trackLine); trackBar.appendChild(el('span', 'progress-label')); courseHead.appendChild(trackBar); app.appendChild(courseHead);
+    var layout = el('div', 'lesson-layout'); layout.id = 'programme'; var aside = el('aside', 'lesson-sidebar');
+    var lessonMenu = el('details', 'lesson-menu'), lessonMenuSummary = el('summary', 'lesson-menu-summary'), lessonNav = el('nav', 'lesson-nav');
+    lessonNav.setAttribute('aria-label', 'Leçons du parcours'); lessonMenu.appendChild(lessonMenuSummary); lessonMenu.appendChild(lessonNav); aside.appendChild(lessonMenu);
+    var menuBreakpoint = window.matchMedia('(max-width: 700px)');
+    lessonMenu.open = !menuBreakpoint.matches;
+    menuBreakpoint.addEventListener('change', function (event) { lessonMenu.open = !event.matches; });
+    var main = el('main', 'lesson-content'); layout.appendChild(aside); layout.appendChild(main); app.appendChild(layout);
     function draw() {
-      var lessonIndex = current[page], lesson = domain.L[lessonIndex], id = page + lessonIndex, completed = count(page); progressFill.style.width = (completed / domain.L.length * 100) + '%'; courseHead.querySelector('.progress-label').textContent = completed + ' / ' + domain.L.length + ' leçons terminées'; lessonNav.textContent = '';
-      domain.L.forEach(function (item, itemIndex) { var button = el('button', done[page + itemIndex] ? 'is-done' : ''); button.type = 'button'; button.setAttribute('aria-current', itemIndex === lessonIndex ? 'true' : 'false'); button.appendChild(el('span', 'lesson-number', String(itemIndex + 1).padStart(2, '0'))); button.appendChild(el('span', '', item.t)); button.onclick = function () { current[page] = itemIndex; draw(); main.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; lessonNav.appendChild(button); });
+      var lessonIndex = current[page], lesson = domain.L[lessonIndex], id = page + lessonIndex, completed = count(page); progressFill.style.width = (completed / domain.L.length * 100) + '%'; courseHead.querySelector('.progress-label').textContent = completed + ' / ' + domain.L.length + ' leçons terminées'; lessonMenuSummary.textContent = 'Votre parcours · Leçon ' + (lessonIndex + 1) + ' sur ' + domain.L.length + ' — ' + lesson.t; lessonNav.textContent = '';
+      domain.L.forEach(function (item, itemIndex) {
+        var locked = itemIndex > 0 && !done[page + (itemIndex - 1)];
+        var button = el('button', done[page + itemIndex] ? 'is-done' : '');
+        button.type = 'button'; button.disabled = locked; button.setAttribute('aria-current', itemIndex === lessonIndex ? 'true' : 'false');
+        if (locked) button.setAttribute('aria-label', item.t + ' — leçon verrouillée');
+        button.appendChild(el('span', 'lesson-number', String(itemIndex + 1).padStart(2, '0'))); button.appendChild(el('span', '', item.t));
+        button.onclick = function () { if (locked) return; current[page] = itemIndex; lessonMenu.open = !menuBreakpoint.matches; draw(); main.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        lessonNav.appendChild(button);
+      });
       main.textContent = ''; main.appendChild(el('span', 'lesson-kicker', 'LEÇON ' + String(lessonIndex + 1).padStart(2, '0') + ' / ' + domain.L.length)); main.appendChild(el('h2', '', lesson.t)); main.appendChild(el('p', 'lesson-intro', lesson.p)); lessonMeta(main, lesson); if (lesson.sections) lesson.sections.forEach(function (section, sectionIndex) { if (!section.end) lessonSection(main, section, sectionIndex); }); if (lesson.a) main.appendChild(rich(el('p', 'exercise-prompt'), 'À vous de jouer : ' + lesson.a));
       if (lesson.o !== undefined) { main.appendChild(el('div', 'content-label', domain.runLabel || 'CODE PHP À TESTER LOCALEMENT')); main.appendChild(el('pre', 'code-block', lesson.c)); main.appendChild(el('div', 'content-label', 'RÉSULTAT ATTENDU')); main.appendChild(el('div', 'expected-output', lesson.o)); } else { var codeHeader = el('div', 'content-label code-label'); codeHeader.appendChild(el('span', '', 'ÉDITEUR ET APERÇU')); var reset = el('button', 'reset-button', 'Réinitialiser'); reset.type = 'button'; codeHeader.appendChild(reset); main.appendChild(codeHeader); var split = el('div', 'code-split'), textarea = el('textarea', 'code-editor'), frame = el('iframe', 'code-preview'); textarea.value = lesson.c; textarea.spellcheck = false; textarea.setAttribute('aria-label', 'Code à modifier'); frame.title = 'Aperçu du résultat'; frame.setAttribute('sandbox', 'allow-scripts'); split.appendChild(textarea); split.appendChild(frame); main.appendChild(split); var timer; function run() { frame.srcdoc = textarea.value; } textarea.oninput = function () { clearTimeout(timer); timer = setTimeout(run, 350); }; reset.onclick = function () { textarea.value = lesson.c; run(); }; run(); }
+      main.appendChild(practicalGuide(page, true));
       if (lesson.x) { var explanation = el('section', 'code-explanation'); explanation.appendChild(el('h3', '', 'Le code expliqué, pas à pas')); lesson.x.forEach(function (row) { var line = el('div', 'explanation-row'); line.appendChild(el('code', '', row[0])); line.appendChild(el('p', '', row[1])); explanation.appendChild(line); }); main.appendChild(explanation); }
-      var complete = el('button', 'complete-button', done[id] ? 'Leçon terminée ✓' : 'Marquer la leçon comme terminée'); complete.type = 'button'; complete.disabled = !!done[id]; complete.onclick = function () { done[id] = 1; save(); draw(); }; main.appendChild(complete);
       if (lesson.z) {
         var questions = Array.isArray(lesson.z) ? lesson.z : [lesson.z], solved = 0, quiz = el('section', 'quiz-box');
         quiz.appendChild(el('span', 'eyebrow', 'VALIDATION')); quiz.appendChild(el('h3', '', 'Vérifiez que vous avez compris'));
         if (questions.length > 1) quiz.appendChild(el('p', 'quiz-intro', 'Répondez correctement aux ' + questions.length + ' questions pour valider la leçon. Chaque bonne réponse affiche sa correction expliquée.'));
+        var score = el('p', 'quiz-score', 'Score : ' + (quizPassed[id] ? questions.length : 0) + ' / ' + questions.length);
+        score.setAttribute('aria-live', 'polite');
+        quiz.appendChild(score);
         questions.forEach(function (question, questionIndex) {
           var block = el('div', 'quiz-question'), status = el('p', 'quiz-status'), buttons = [];
+          status.setAttribute('aria-live', 'polite');
           block.appendChild(rich(el('p', 'quiz-q'), (questions.length > 1 ? (questionIndex + 1) + '. ' : '') + question.q));
           question.o.forEach(function (answer, answerIndex) {
             var answerButton = el('button', 'quiz-answer', answer); answerButton.type = 'button'; buttons.push(answerButton);
-            if (done[id]) { answerButton.disabled = true; if (answerIndex === question.a) answerButton.classList.add('is-correct'); }
+            if (done[id] || quizPassed[id]) { answerButton.disabled = true; if (answerIndex === question.a) answerButton.classList.add('is-correct'); }
             else answerButton.onclick = function () {
               if (answerIndex === question.a) {
                 buttons.forEach(function (button) { button.disabled = true; }); answerButton.classList.add('is-correct'); status.textContent = 'Exact ! ' + question.e;
-                solved += 1; if (solved === questions.length) { done[id] = 1; save(); draw(); }
-              } else { status.textContent = 'Pas tout à fait. Relisez la section concernée, puis réessayez.'; answerButton.disabled = true; answerButton.classList.add('is-wrong'); }
+                solved += 1; score.textContent = 'Score : ' + solved + ' / ' + questions.length;
+                if (solved === questions.length) { quizPassed[id] = 1; saveQuiz(); draw(); }
+              } else { status.textContent = 'Pas tout à fait. ' + question.e + ' Relisez la section concernée, puis réessayez.'; answerButton.classList.add('is-wrong'); }
             };
             block.appendChild(answerButton);
           });
-          if (done[id]) status.textContent = 'Correction : ' + question.e;
+          if (done[id] || quizPassed[id]) status.textContent = 'Correction : ' + question.e;
           block.appendChild(status); quiz.appendChild(block);
         });
         main.appendChild(quiz);
       }
       if (lesson.sections) lesson.sections.forEach(function (section, sectionIndex) { if (section.end) lessonSection(main, section, sectionIndex); });
-      var navigation = el('div', 'lesson-navigation'), previous = el('button', 'button button-secondary', '← Leçon précédente'), next = el('button', 'button button-primary', lessonIndex === domain.L.length - 1 ? 'Terminer le parcours →' : 'Leçon suivante →'); previous.type = next.type = 'button'; previous.disabled = lessonIndex === 0; next.disabled = !done[id]; previous.onclick = function () { current[page] = lessonIndex - 1; draw(); }; next.onclick = function () { if (lessonIndex === domain.L.length - 1) { if (SINGLE) go(nextPage); else location.href = nextPage + '.html'; } else { current[page] = lessonIndex + 1; draw(); } }; navigation.appendChild(previous); navigation.appendChild(next); main.appendChild(navigation);
+      var complete = el('button', 'complete-button', done[id] ? 'Leçon terminée ✓' : 'Marquer la leçon comme terminée'); complete.type = 'button'; complete.disabled = !!done[id] || !quizPassed[id]; complete.onclick = function () { if (!quizPassed[id]) { completionNotice.textContent = 'Réussissez d’abord le quiz pour terminer cette leçon.'; return; } done[id] = 1; save(); draw(); }; main.appendChild(complete);
+      var completionNotice = el('p', 'completion-notice', done[id] ? 'Cette leçon est enregistrée comme terminée.' : (quizPassed[id] ? 'Quiz réussi : vous pouvez maintenant terminer cette leçon.' : 'Réussissez d’abord le quiz pour terminer cette leçon.')); main.appendChild(completionNotice);
+      var navigation = el('div', 'lesson-navigation'), previous = el('button', 'button button-secondary', '← Leçon précédente'), next = el('button', 'button button-primary', lessonIndex === domain.L.length - 1 ? 'Terminer le parcours →' : 'Leçon suivante →'); previous.type = next.type = 'button'; previous.disabled = lessonIndex === 0; next.disabled = !done[id]; previous.onclick = function () { current[page] = lessonIndex - 1; draw(); main.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; next.onclick = function () { if (lessonIndex === domain.L.length - 1) { if (SINGLE) go(nextPage); else location.href = nextPage + '.html'; } else { current[page] = lessonIndex + 1; draw(); main.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; navigation.appendChild(previous); navigation.appendChild(next); main.appendChild(navigation);
     }
+    courseHead.appendChild(practicalGuide(page, false));
     draw(); projectsBlock(app, domain);
     if (location.hash === '#programme') setTimeout(function () { layout.scrollIntoView(); }, 0);
   }
